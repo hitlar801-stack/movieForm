@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إضافة فيلم جديد</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .input-button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .input-button-group input,
+        .input-button-group select {
+            flex: 1;
+        }
+
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .add-btn {
+            background: #667eea;
+            color: white;
+        }
+
+        .add-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .submit-btn {
+            width: 100%;
+            background: #764ba2;
+            color: white;
+            padding: 15px;
+            font-size: 1.2em;
+            margin-top: 30px;
+        }
+
+        .submit-btn:hover {
+            background: #653a8d;
+            transform: translateY(-2px);
+        }
+
+        .tags-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            min-height: 40px;
+        }
+
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #f0f0f0;
+            padding: 8px 15px;
+            border-radius: 20px;
+            border: 1px solid #ddd;
+        }
+
+        .tag span {
+            color: #333;
+        }
+
+        .delete-btn {
+            background: #ff4757;
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            padding: 0;
+            line-height: 1;
+        }
+
+        .delete-btn:hover {
+            background: #ff3838;
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎬 إضافة فيلم جديد</h1>
+        
+        <div class="form-group">
+            <label>عنوان الفيلم</label>
+            <input type="text" id="title" placeholder="اكتب عنوان الفيلم">
+        </div>
+
+        <div class="form-group">
+            <label>سنة الإصدار</label>
+            <input type="number" id="year" placeholder="مثال: 2024">
+        </div>
+
+        <div class="form-group">
+            <label>الممثلون</label>
+            <div class="input-button-group">
+                <input type="text" id="actorInput" placeholder="اسم الممثل">
+                <button class="add-btn" onclick="addActor()">إضافة</button>
+            </div>
+            <div class="tags-container" id="actorTags"></div>
+        </div>
+
+        <div class="form-group">
+            <label>نوع الفيلم</label>
+            <div class="input-button-group">
+                <select id="typeSelect">
+                    <option value="">اختر نوع الفيلم</option>
+                    <option value="أكشن">أكشن</option>
+                    <option value="كوميديا">كوميديا</option>
+                    <option value="دراما">دراما</option>
+                    <option value="رعب">رعب</option>
+                    <option value="رومانسي">رومانسي</option>
+                    <option value="خيال علمي">خيال علمي</option>
+                    <option value="إثارة">إثارة</option>
+                    <option value="مغامرة">مغامرة</option>
+                </select>
+                <button class="add-btn" onclick="addType()">إضافة</button>
+            </div>
+            <div class="tags-container" id="typeTags"></div>
+        </div>
+
+        <button class="submit-btn" onclick="submitForm()">حفظ الفيلم</button>
+    </div>
+
+    <script>
+        let actors = [];
+        let types = [];
+
+        function addActor() {
+            const input = document.getElementById('actorInput');
+            const actorName = input.value.trim();
+            
+            if (actorName) {
+                actors.push(actorName);
+                input.value = '';
+                renderActors();
+            }
+        }
+
+        function removeActor(index) {
+            actors.splice(index, 1);
+            renderActors();
+        }
+
+        function renderActors() {
+            const container = document.getElementById('actorTags');
+            container.innerHTML = '';
+            
+            actors.forEach((actor, index) => {
+                const tag = document.createElement('div');
+                tag.className = 'tag';
+                tag.innerHTML = `
+                    <span>${actor}</span>
+                    <button class="delete-btn" onclick="removeActor(${index})">×</button>
+                `;
+                container.appendChild(tag);
+            });
+        }
+
+        function addType() {
+            const select = document.getElementById('typeSelect');
+            const type = select.value;
+            
+            if (type && !types.includes(type)) {
+                types.push(type);
+                select.value = '';
+                renderTypes();
+            }
+        }
+
+        function removeType(index) {
+            types.splice(index, 1);
+            renderTypes();
+        }
+
+        function renderTypes() {
+            const container = document.getElementById('typeTags');
+            container.innerHTML = '';
+            
+            types.forEach((type, index) => {
+                const tag = document.createElement('div');
+                tag.className = 'tag';
+                tag.innerHTML = `
+                    <span>${type}</span>
+                    <button class="delete-btn" onclick="removeType(${index})">×</button>
+                `;
+                container.appendChild(tag);
+            });
+        }
+
+        function submitForm() {
+            const title = document.getElementById('title').value;
+            const year = document.getElementById('year').value;
+            
+            if (!title || !year) {
+                alert('من فضلك اكتب عنوان الفيلم وسنة الإصدار');
+                return;
+            }
+            
+            const movieData = {
+                title: title,
+                year: year,
+                actors: actors,
+                types: types
+            };
+            
+            console.log('بيانات الفيلم:', movieData);
+            alert('تم إضافة الفيلم بنجاح! ✅\n\n' + 
+                  'العنوان: ' + movieData.title + '\n' +
+                  'السنة: ' + movieData.year + '\n' +
+                  'الممثلون: ' + movieData.actors.join(', ') + '\n' +
+                  'الأنواع: ' + movieData.types.join(', '));
+            
+            // مسح الفورم
+            document.getElementById('title').value = '';
+            document.getElementById('year').value = '';
+            actors = [];
+            types = [];
+            renderActors();
+            renderTypes();
+        }
+
+        // إضافة ممثل بالضغط على Enter
+        document.getElementById('actorInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addActor();
+            }
+        });
+    </script>
+</body>
+</html>
